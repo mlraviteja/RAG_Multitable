@@ -1,29 +1,33 @@
+# vector_store.py
 import faiss
 import numpy as np
 import pickle
 
-def create_index(dim):
+INDEX_FILE = "faiss.index"
+TEXTS_FILE = "texts.pkl"
+
+def create_index(dim: int):
     return faiss.IndexFlatL2(dim)
 
 def add_embeddings(index, embeddings):
-    vectors = np.array(embeddings).astype('float32')
-    index.add(vectors)
-
-def save_index(index, fname="faiss.index"):
-    faiss.write_index(index, fname)
-
-def load_index(fname="faiss.index"):
-    return faiss.read_index(fname)
-
-def save_texts(texts, fname="texts.pkl"):
-    with open(fname, "wb") as f:
-        pickle.dump(texts, f)
-
-def load_texts(fname="texts.pkl"):
-    with open(fname, "rb") as f:
-        return pickle.load(f)
+    arr = np.array(embeddings, dtype="float32")
+    index.add(arr)
 
 def search(index, query_embedding, top_k=5):
-    vec = np.array([query_embedding]).astype('float32')
-    distances, indices = index.search(vec, top_k)
+    q = np.array([query_embedding], dtype="float32")
+    distances, indices = index.search(q, top_k)
     return distances[0], indices[0]
+
+def save_index(index, path=INDEX_FILE):
+    faiss.write_index(index, path)
+
+def load_index(path=INDEX_FILE):
+    return faiss.read_index(path)
+
+def save_texts(texts, path=TEXTS_FILE):
+    with open(path, "wb") as f:
+        pickle.dump(texts, f)
+
+def load_texts(path=TEXTS_FILE):
+    with open(path, "rb") as f:
+        return pickle.load(f)

@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+.env
+
+# Vector store / cache files
+*.index
+*.pkl
+
+# Streamlit
+.streamlit/
